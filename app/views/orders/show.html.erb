@@ -1,0 +1,63 @@
+<div class="container">
+    <h1>Factura: #<%= @order.id %></h1>
+    <p><strong>Cliente:</strong> <%= @order.customer.first_name %> <%= @order.customer.last_name_paternal %></p>
+    <p><strong>Fecha:</strong> <%= @order.date.strftime("%d/%m/%Y") %></p>
+
+    <h3>Productos de esta venta</h3>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% @order_items.each do |item| %>
+            <tr>
+                <td><%= item.product.name %></td>
+                <td><%= item.quantity %></td>
+                <td><%= number_to_currency(item.unit_price) %></td>
+                <td><%= number_to_currency(item.quantity * item.unit_price) %></td>
+                <td>
+                    <%= button_to "Eliminar", order_order_item_path(@order, item), method: :delete, data: { confirm: "¿Estás seguro de quitar este articulo de la orden?"}, class: "btn-danger" %>
+                </td>
+            </tr>
+            <% end %>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td><strong>TOTAL: <%= number_to_currency(@order.total) %></strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <%= link_to "Finalizar y registrar", orders_path, class: "btn-success", data: { confirm: "¿Desea cerrar esta venta por #{number_to_currency(@order.total)}?" } %>
+
+    <h3>Agregar producto</h3>
+
+    <%= form_with(model: [@order, (@order_item || @new_order_item)]) do |form| %>
+    <div class="field">
+        <%= form.label :product_id, "Seleccionar un producto" %>
+        <%= form.collection_select :product_id,
+                        @available_products, :id, :name,
+                        { prompt: "Seleccione un producto" },
+                        { id: "product-select", data: { prices: @products_prices_json } } %>
+    </div>
+    <div class="field">
+        <%= form.label :quantity, "Cantidad" %>
+        <%= form.number_field :quantity, min: 1, required: true %>
+    </div>
+    <div class="field">
+        <%= form.label :quantity, "Precio unitario" %>
+        <%= form.number_field :unit_price, step: :any, id: "price-field" %>
+    </div>
+
+    <%= form.submit "Agregar al carrito", class: "btn-primary" %>
+    <% end %>
+
+    <%= link_to "Volver a listado", orders_path %>
+</div>

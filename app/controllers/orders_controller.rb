@@ -23,8 +23,14 @@ class OrdersController < ApplicationController
 
   def show
     @order = Order.find(params[:id])
-    # uso de has_many :through
     @order_items = @order.order_items.includes(:product)
+
+    # Productos con stocks positivos
+    @available_products = Product.where("stock > 0")
+    # Diccionario id-precio en formato JSON
+    @products_prices_json = @available_products.pluck(:id, :unit_sale_price).to_h.to_json
+
+    @new_order_item = OrderItem.new
   end
 
   private
